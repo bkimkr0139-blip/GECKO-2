@@ -117,12 +117,22 @@ class RAGDocumentManager {
 
     // 텍스트 파일 내용 추출
     async extractTextContent(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = (e) => resolve(e.target.result);
-            reader.onerror = (e) => reject(e);
-            reader.readAsText(file);
-        });
+        try {
+            // Node.js 환경에서 파일 읽기
+            if (file.path) {
+                return fs.readFileSync(file.path, 'utf8');
+            }
+            // 브라우저 환경에서 FileReader 사용
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = (e) => reject(e);
+                reader.readAsText(file);
+            });
+        } catch (error) {
+            console.error('텍스트 추출 오류:', error);
+            return `텍스트 문서 내용 추출 실패: ${error.message}`;
+        }
     }
 
     // PDF 내용 추출
@@ -342,43 +352,72 @@ class RAGDocumentManager {
             const queryKeywords = this.extractKeywords(query);
             const queryEmbedding = await this.generateQueryEmbedding(cleanQuery);
             
-            // 2. 복합 유사도 계산 (코사인 + 키워드 + 문자열 유사도)
+            console.log(`검색 쿼리: "${query}"`);
+            console.log(`검색 키워드: ${queryKeywords.join(', ')}`);
+            
+            // 2. 복합 유사도 계산 (코사인 + 키워드 + 문자엱 유사도)
             const similarities = [];
             for (const [chunkId, vectorData] of this.vectorStore) {
-                // 코사인 유사도
-                const cosineSim = this.cosineSimilarity(queryEmbedding, vectorData.vector);
+                let cosineSim = 0;
+                let keywordSim = 0;
+                let stringSim = 0;
                 
-                // 키워드 유사도
-                const keywordSim = this.calculateKeywordSimilarity(queryKeywords, vectorData.metadata.keywords);
-                
-                // 문자열 유사도
-                const stringSim = stringSimilarity.compareTwoStrings(query, vectorData.metadata.content);
-                
-                // 가중치를 적용한 총 유사도
-                const totalSimilarity = (cosineSim * 0.5) + (keywordSim * 0.3) + (stringSim * 0.2);
-                
-                similarities.push({
-                    chunkId,
-                    similarity: totalSimilarity,
-                    cosineSimilarity: cosineSim,
-                    keywordSimilarity: keywordSim,
-                    stringSimilarity: stringSim,
-                    content: this.getFullChunkContent(chunkId),
-                    preview: vectorData.metadata.content,
-                    documentId: vectorData.metadata.documentId,
-                    keywords: vectorData.metadata.keywords
-                });
+                try {
+                    // 코사인 유사도 (안전하게 계산)
+                    if (queryEmbedding.length === vectorData.vector.length) {
+                        cosineSim = this.cosineSimilarity(queryEmbedding, vectorData.vector) || 0;
+                    }
+                    
+                    // 키워드 유사도
+                    keywordSim = this.calculateKeywordSimilarity(queryKeywords, vectorData.metadata.keywords) || 0;
+                    
+                    // 문자열 유사도
+                    stringSim = stringSimilarity.compareTwoStrings(query, vectorData.metadata.content) || 0;
+                    
+                    // 간단한 문자열 매칭 추가 (백업용)
+                    const simpleMatch = vectorData.metadata.content.toLowerCase().includes(query.toLowerCase()) ? 0.3 : 0;
+                    
+                    // 가중치를 적용한 총 유사도 (더 관대한 가중치)
+                    const totalSimilarity = (cosineSim * 0.3) + (keywordSim * 0.4) + (stringSim * 0.2) + (simpleMatch * 0.1);
+                    
+                    similarities.push({
+                        chunkId,
+                        similarity: totalSimilarity,
+                        cosineSimilarity: cosineSim,
+                        keywordSimilarity: keywordSim,
+                        stringSimilarity: stringSim,
+                        simpleMatch,
+                        content: this.getFullChunkContent(chunkId),
+                        preview: vectorData.metadata.content,
+                        documentId: vectorData.metadata.documentId,
+                        keywords: vectorData.metadata.keywords
+                    });
+                } catch (err) {
+                    console.error(`청크 ${chunkId} 유사도 계산 오류:`, err);
+                }
             }
             
             // 3. 유사도 순으로 정렬
             similarities.sort((a, b) => b.similarity - a.similarity);
             
-            // 4. 상위 K개 반환
-            return similarities.slice(0, topK);
+            // 4. 최소 임계값 설정 (0.01 이상의 유사도를 가진 결과만 반환)
+            const threshold = 0.01;
+            const filteredResults = similarities.filter(result => result.similarity >= threshold);
+            
+            console.log(`검색 결과: ${filteredResults.length}개 청크 발견`);
+            
+            // 5. 상위 K개 반환 (최소 1개라도 반환)
+            const finalResults = filteredResults.slice(0, topK);
+            if (finalResults.length === 0 && similarities.length > 0) {
+                // 임계값을 만족하는 결과가 없다면 가장 유사한 것을 1개라도 반환
+                return [similarities[0]];
+            }
+            
+            return finalResults;
             
         } catch (error) {
             console.error('RAG 검색 실패:', error);
-            throw error;
+            return []; // 빈 배열 반환 대신 오류 방지
         }
     }
 

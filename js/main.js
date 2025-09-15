@@ -21,8 +21,64 @@ function initializeApp() {
     setupThemeToggle();
     setupKeywordAlerts();
     loadStoredData();
+    updateKPIData(); // KPI 데이터 초기 로드
+    
+    // 주기적으로 KPI 데이터 업데이트 (30초마다)
+    setInterval(updateKPIData, 30000);
     
     console.log('GECKO-Assist가 초기화되었습니다.');
+}
+
+// KPI 데이터 업데이트
+async function updateKPIData() {
+    try {
+        // RAG 시스템 상태 조회
+        const ragResponse = await fetch('/api/rag/status');
+        if (ragResponse.ok) {
+            const ragData = await ragResponse.json();
+            if (ragData.success) {
+                // 문서 수 업데이트
+                const documentsElement = document.getElementById('documentsCount');
+                if (documentsElement) {
+                    documentsElement.textContent = ragData.data.totalDocuments || '0';
+                }
+                
+                // 컨텐츠 청크 수 업데이트
+                const chunksElement = document.getElementById('chunksCount');
+                if (chunksElement) {
+                    chunksElement.textContent = formatNumber(ragData.data.totalChunks || 0);
+                }
+            }
+        }
+        
+        // 데이터베이스 상태 조회
+        const dbResponse = await fetch('/api/db/status');
+        if (dbResponse.ok) {
+            const dbData = await dbResponse.json();
+            // DB 관련 KPI 업데이트 가능
+        }
+        
+    } catch (error) {
+        console.error('KPI 데이터 업데이트 오류:', error);
+        // 에러 시 기본값 표시
+        const documentsElement = document.getElementById('documentsCount');
+        const chunksElement = document.getElementById('chunksCount');
+        
+        if (documentsElement && documentsElement.textContent === '-') {
+            documentsElement.textContent = '0';
+        }
+        if (chunksElement && chunksElement.textContent === '-') {
+            chunksElement.textContent = '0';
+        }
+    }
+}
+
+// 숫자 포매팅 함수
+function formatNumber(num) {
+    if (num >= 1000) {
+        return (num / 1000).toFixed(1) + 'K';
+    }
+    return num.toString();
 }
 
 // 네비게이션 설정
@@ -120,7 +176,7 @@ function sendMessage() {
     });
 }
 
-// 채팅 메시지 추가
+// 채팅 메시지 추가 (개선된 버전)
 function addChatMessage(message, sender) {
     const messagesContainer = document.getElementById('chatMessages');
     const messageElement = document.createElement('div');
@@ -132,9 +188,12 @@ function addChatMessage(message, sender) {
     
     const content = document.createElement('div');
     content.className = 'message-content';
+    
+    // 메시지 포매팅 개선 (줄바꿈 유지, 기본 태그 제거)
+    const formattedMessage = formatChatMessage(message);
     content.innerHTML = `
-        <p>${message}</p>
-        <small>방금 전</small>
+        <div class="message-text">${formattedMessage}</div>
+        <small class="message-time">방금 전</small>
     `;
     
     messageElement.appendChild(avatar);
@@ -143,6 +202,18 @@ function addChatMessage(message, sender) {
     
     // 스크롤을 맨 아래로
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+// 채팅 메시지 포매팅
+function formatChatMessage(message) {
+    // HTML 태그 제거 (기본적인 것들만)
+    let formatted = message
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // **태그** -> <strong>
+        .replace(/\*(.*?)\*/g, '<em>$1</em>') // *태그* -> <em>
+        .replace(/•\s*/g, '• ') // 리스트 항목 정리
+        .replace(/\n/g, '<br>'); // 줄바꿈 유지
+    
+    return formatted;
 }
 
 // AI 응답 생성 (시뮬레이션)

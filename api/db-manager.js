@@ -523,10 +523,11 @@ class DBManagerAPIRouter {
     async getTableData(req, res) {
         try {
             const { tableName } = req.params;
-            const { page = 1, limit = 20 } = req.query;
+            const { page = 1, limit = 100 } = req.query; // 더 많은 데이터 조회
             
             const result = await this.dbManager.getTableData(tableName, parseInt(page), parseInt(limit));
-            res.json({ success: true, data: result });
+            // DB 관리자에서는 데이터만 반환
+            res.json({ success: true, data: result.data });
         } catch (error) {
             res.status(500).json({ success: false, error: error.message });
         }

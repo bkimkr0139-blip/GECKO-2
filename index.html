@@ -3,424 +3,750 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GECKO-Assist - 개인용 업무지원 AI비서</title>
-    <link rel="stylesheet" href="css/style.css">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <title>GECKO-Assist | AI 업무 도우미</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .gecko-emoji {
+            font-size: 3em;
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateY(-50%) scale(1); }
+            50% { transform: translateY(-50%) scale(1.1); }
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+            min-height: 600px;
+        }
+
+        .chat-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .chat-header h2 {
+            color: #333;
+            font-size: 1.4em;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #4CAF50;
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .chat-container {
+            flex: 1;
+            border: 2px solid #e1e8ed;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: white;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 400px;
+            background: #fafafa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 85%;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .message.user {
+            background: #2196F3;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot {
+            background: white;
+            border: 1px solid #e1e8ed;
+            border-bottom-left-radius: 4px;
+            position: relative;
+        }
+
+        .message.bot::before {
+            content: '🦎';
+            position: absolute;
+            left: -25px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2em;
+        }
+
+        .source-tag {
+            font-size: 0.75em;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            display: inline-block;
+            font-weight: 500;
+        }
+
+        .source-database { background: #E3F2FD; color: #1565C0; }
+        .source-document { background: #E8F5E8; color: #2E7D32; }
+        .source-general { background: #FFF3E0; color: #F57C00; }
+        .source-greeting { background: #F3E5F5; color: #7B1FA2; }
+
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e1e8ed;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .chat-input input:focus {
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+
+        .chat-input button {
+            padding: 12px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 500;
+            transition: background 0.3s, transform 0.1s;
+        }
+
+        .chat-input button:hover {
+            background: #45a049;
+            transform: translateY(-1px);
+        }
+
+        .chat-input button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .file-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .upload-area {
+            border: 2px dashed #4CAF50;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+            background: #f8fff8;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            background: #f0fff0;
+            border-color: #45a049;
+        }
+
+        .upload-area.dragover {
+            background: #e8f5e8;
+            border-color: #2e7d32;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: #4CAF50;
+        }
+
+        .upload-text {
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .document-list {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #e1e8ed;
+        }
+
+        .document-list h3 {
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .document-item {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .document-icon {
+            color: #2196F3;
+            font-size: 1.2em;
+        }
+
+        .document-info {
+            flex: 1;
+        }
+
+        .document-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .document-date {
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .quick-questions {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            border: 1px solid #e1e8ed;
+        }
+
+        .quick-questions h3 {
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .question-buttons {
+            display: grid;
+            gap: 8px;
+        }
+
+        .question-btn {
+            padding: 10px 15px;
+            background: #f0f8ff;
+            border: 1px solid #2196F3;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            color: #1565C0;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .question-btn:hover {
+            background: #2196F3;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .status-panel {
+            grid-column: span 2;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #e1e8ed;
+            margin-top: 20px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .status-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+
+        .status-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-bottom: 5px;
+        }
+
+        .status-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .welcome-message {
+            text-align: center;
+            color: #666;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .gecko-emoji {
+                display: none;
+            }
+        }
+    </style>
 </head>
 <body>
-    <!-- 헤더 -->
-    <header class="header">
-        <div class="header-content">
-            <div class="logo">
-                <i class="fas fa-robot"></i>
-                <span>GECKO-Assist</span>
-            </div>
-            <nav class="nav">
-                <a href="#dashboard" class="nav-link active" data-section="dashboard">
-                    <i class="fas fa-tachometer-alt"></i> 대시보드
-                </a>
-                <a href="#documents" class="nav-link" data-section="documents">
-                    <i class="fas fa-file-alt"></i> 문서 관리
-                </a>
-                <a href="#database" class="nav-link" data-section="database">
-                    <i class="fas fa-database"></i> 데이터베이스
-                </a>
-                <a href="#api" class="nav-link" data-section="api">
-                    <i class="fas fa-plug"></i> API 연결
-                </a>
-                <a href="#email" class="nav-link" data-section="email">
-                    <i class="fas fa-envelope"></i> 이메일
-                </a>
-                <a href="#settings" class="nav-link" data-section="settings">
-                    <i class="fas fa-cog"></i> 설정
-                </a>
-            </nav>
+    <div class="container">
+        <div class="header">
+            <h1>GECKO-Assist</h1>
+            <div class="subtitle">AI 기반 업무 자동화 도우미</div>
+            <div class="gecko-emoji">🦎</div>
         </div>
-    </header>
 
-    <!-- 메인 컨텐츠 -->
-    <main class="main">
-        <!-- 대시보드 섹션 -->
-        <section id="dashboard" class="section active">
-            <div class="section-header">
-                <h1><i class="fas fa-tachometer-alt"></i> 대시보드</h1>
-                <p>GECKO-Assist와 함께 업무 효율성을 극대화하세요</p>
-            </div>
-            
-            <!-- 빠른 액세스 영역 -->
-            <div class="quick-access">
-                <h2><i class="fas fa-rocket"></i> 빠른 시작</h2>
-                <div class="quick-buttons">
-                    <a href="/integrated-test.html" class="quick-btn primary">
-                        <i class="fas fa-flask"></i>
-                        <span>통합 테스트</span>
-                        <small>모든 기능을 한 번에 테스트</small>
-                    </a>
-                    <a href="/db-manager.html" class="quick-btn secondary">
-                        <i class="fas fa-database"></i>
-                        <span>DB 관리자</span>
-                        <small>데이터베이스 관리 도구</small>
-                    </a>
-                    <a href="/db-test.html" class="quick-btn tertiary">
-                        <i class="fas fa-search"></i>
-                        <span>DB 쿼리</span>
-                        <small>자연어 DB 쿼리 테스트</small>
-                    </a>
-                    <a href="/test-rag.html" class="quick-btn quaternary">
-                        <i class="fas fa-file-text"></i>
-                        <span>RAG 테스트</span>
-                        <small>문서 검색 시스템 테스트</small>
-                    </a>
+        <div class="main-content">
+            <!-- 채팅 섹션 -->
+            <div class="chat-section">
+                <div class="chat-header">
+                    <h2>💬 AI 채팅</h2>
+                    <div class="status-indicator">
+                        <div class="status-dot"></div>
+                        <span>온라인</span>
+                    </div>
                 </div>
-            </div>
 
-            <div class="dashboard-grid">
-                <div class="dashboard-card">
-                    <div class="card-icon documents">
-                        <i class="fas fa-file-alt"></i>
-                    </div>
-                    <div class="card-content">
-                        <h3>문서 관리</h3>
-                        <p>RAG 기반 지능형 문서 검색</p>
-                        <span class="card-count">12개 문서</span>
-                    </div>
-                </div>
-                
-                <div class="dashboard-card">
-                    <div class="card-icon database">
-                        <i class="fas fa-database"></i>
-                    </div>
-                    <div class="card-content">
-                        <h3>데이터베이스</h3>
-                        <p>안전한 DB 연결 및 쿼리</p>
-                        <span class="card-count">3개 연결</span>
-                    </div>
-                </div>
-                
-                <div class="dashboard-card">
-                    <div class="card-icon api">
-                        <i class="fas fa-plug"></i>
-                    </div>
-                    <div class="card-content">
-                        <h3>API 연결</h3>
-                        <p>다양한 서비스와 연동</p>
-                        <span class="card-count">8개 API</span>
-                    </div>
-                </div>
-                
-                <div class="dashboard-card">
-                    <div class="card-icon email">
-                        <i class="fas fa-envelope"></i>
-                    </div>
-                    <div class="card-content">
-                        <h3>이메일 알림</h3>
-                        <p>스마트 키워드 알림</p>
-                        <span class="card-count">5개 알림</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="recent-activity">
-                <h2><i class="fas fa-clock"></i> 최근 활동</h2>
-                <div class="activity-list">
-                    <div class="activity-item">
-                        <div class="activity-icon">
-                            <i class="fas fa-upload"></i>
-                        </div>
-                        <div class="activity-content">
-                            <p>새 문서가 업로드되었습니다</p>
-                            <small>5분 전</small>
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="welcome-message">
+                            안녕하세요! GECKO-Assist입니다 🦎<br>
+                            무엇을 도와드릴까요?
                         </div>
                     </div>
-                    <div class="activity-item">
-                        <div class="activity-icon">
-                            <i class="fas fa-database"></i>
+                    <div class="chat-input">
+                        <input type="text" id="messageInput" placeholder="질문을 입력하세요..." maxlength="500">
+                        <button id="sendButton">전송</button>
+                    </div>
+                </div>
+
+                <div class="quick-questions">
+                    <h3>💡 빠른 질문</h3>
+                    <div class="question-buttons">
+                        <div class="question-btn" onclick="sendQuickQuestion('안녕하세요')">👋 인사하기</div>
+                        <div class="question-btn" onclick="sendQuickQuestion('직원이 몇 명이야?')">👥 직원 수 확인</div>
+                        <div class="question-btn" onclick="sendQuickQuestion('이번 달 매출은?')">💰 매출 현황</div>
+                        <div class="question-btn" onclick="sendQuickQuestion('회사 소개해줘')">🏢 회사 정보</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 파일 및 문서 섹션 -->
+            <div class="file-section">
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📄</div>
+                    <div class="upload-text">문서 업로드</div>
+                    <div class="upload-subtext">클릭하거나 파일을 드래그하세요</div>
+                    <input type="file" id="fileInput" class="file-input" accept=".txt,.pdf,.doc,.docx">
+                </div>
+
+                <div class="document-list">
+                    <h3>📚 업로드된 문서</h3>
+                    <div id="documentsList">
+                        <div style="text-align: center; color: #666; padding: 20px;">
+                            업로드된 문서가 없습니다.
                         </div>
-                        <div class="activity-content">
-                            <p>데이터베이스 연결이 승인되었습니다</p>
-                            <small>2시간 전</small>
-                        </div>
                     </div>
-                    <div class="activity-item">
-                        <div class="activity-icon">
-                            <i class="fas fa-bell"></i>
-                        </div>
-                        <div class="activity-content">
-                            <p>새 이메일 알림이 설정되었습니다</p>
-                            <small>1일 전</small>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 문서 관리 섹션 -->
-        <section id="documents" class="section">
-            <div class="section-header">
-                <h1><i class="fas fa-file-alt"></i> 문서 관리</h1>
-                <p>RAG를 활용한 효율적인 문서 검색 및 관리</p>
-            </div>
-            
-            <div class="upload-area">
-                <div class="upload-box" id="uploadBox">
-                    <i class="fas fa-cloud-upload-alt"></i>
-                    <p>문서를 드래그하여 업로드하거나 클릭하세요</p>
-                    <button class="upload-btn">파일 선택</button>
-                    <input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.txt">
-                </div>
-            </div>
-
-            <div class="document-search">
-                <div class="search-box">
-                    <i class="fas fa-search"></i>
-                    <input type="text" placeholder="문서 내용 검색..." id="documentSearch">
-                </div>
-            </div>
-
-            <div class="document-list">
-                <div class="document-item">
-                    <div class="document-icon">
-                        <i class="fas fa-file-pdf"></i>
-                    </div>
-                    <div class="document-info">
-                        <h4>프로젝트 명세서.pdf</h4>
-                        <p>업로드: 2024-01-15 | 크기: 2.3MB</p>
-                    </div>
-                    <div class="document-actions">
-                        <button class="btn-icon"><i class="fas fa-eye"></i></button>
-                        <button class="btn-icon"><i class="fas fa-download"></i></button>
-                        <button class="btn-icon delete"><i class="fas fa-trash"></i></button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 데이터베이스 섹션 -->
-        <section id="database" class="section">
-            <div class="section-header">
-                <h1><i class="fas fa-database"></i> 데이터베이스 연결</h1>
-                <p>DBA 승인을 통한 안전한 데이터베이스 접근</p>
-            </div>
-
-            <div class="db-connection-form">
-                <form id="dbForm">
-                    <div class="form-group">
-                        <label>데이터베이스 타입</label>
-                        <select id="dbType">
-                            <option value="mysql">MySQL</option>
-                            <option value="postgresql">PostgreSQL</option>
-                            <option value="oracle">Oracle</option>
-                            <option value="mssql">MS SQL Server</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>서버 주소</label>
-                        <input type="text" id="dbHost" placeholder="localhost">
-                    </div>
-                    <div class="form-group">
-                        <label>포트</label>
-                        <input type="number" id="dbPort" placeholder="3306">
-                    </div>
-                    <div class="form-group">
-                        <label>데이터베이스명</label>
-                        <input type="text" id="dbName" placeholder="database_name">
-                    </div>
-                    <div class="form-group">
-                        <label>사용 목적</label>
-                        <textarea id="dbPurpose" placeholder="데이터베이스 사용 목적을 상세히 작성해주세요"></textarea>
-                    </div>
-                    <button type="submit" class="btn-primary">DBA 승인 요청</button>
-                </form>
-            </div>
-
-            <div class="db-connections">
-                <h3>연결된 데이터베이스</h3>
-                <div class="connection-item">
-                    <div class="connection-status approved">
-                        <i class="fas fa-check-circle"></i>
-                        <span>승인됨</span>
-                    </div>
-                    <div class="connection-info">
-                        <h4>Production DB</h4>
-                        <p>MySQL | localhost:3306</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- API 연결 섹션 -->
-        <section id="api" class="section">
-            <div class="section-header">
-                <h1><i class="fas fa-plug"></i> API 연결</h1>
-                <p>API 마켓플레이스에서 선택하거나 직접 등록</p>
-            </div>
-
-            <div class="api-tabs">
-                <button class="tab-btn active" data-tab="marketplace">API 마켓플레이스</button>
-                <button class="tab-btn" data-tab="custom">직접 등록</button>
-            </div>
-
-            <div id="marketplace" class="tab-content active">
-                <div class="api-grid">
-                    <div class="api-card">
-                        <div class="api-icon">
-                            <i class="fab fa-slack"></i>
-                        </div>
-                        <h3>Slack API</h3>
-                        <p>팀 커뮤니케이션 자동화</p>
-                        <button class="btn-secondary">연결하기</button>
-                    </div>
-                    <div class="api-card">
-                        <div class="api-icon">
-                            <i class="fab fa-google"></i>
-                        </div>
-                        <h3>Google Calendar</h3>
-                        <p>일정 관리 및 알림</p>
-                        <button class="btn-secondary">연결하기</button>
-                    </div>
-                </div>
-            </div>
-
-            <div id="custom" class="tab-content">
-                <form class="api-form">
-                    <div class="form-group">
-                        <label>API 이름</label>
-                        <input type="text" placeholder="API 이름을 입력하세요">
-                    </div>
-                    <div class="form-group">
-                        <label>엔드포인트 URL</label>
-                        <input type="url" placeholder="https://api.example.com">
-                    </div>
-                    <div class="form-group">
-                        <label>인증 방식</label>
-                        <select>
-                            <option value="bearer">Bearer Token</option>
-                            <option value="apikey">API Key</option>
-                            <option value="oauth">OAuth 2.0</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn-primary">API 등록</button>
-                </form>
-            </div>
-        </section>
-
-        <!-- 이메일 섹션 -->
-        <section id="email" class="section">
-            <div class="section-header">
-                <h1><i class="fas fa-envelope"></i> 이메일 연동</h1>
-                <p>스마트 키워드 알림 및 AI 에이전트 후속 처리</p>
-            </div>
-
-            <div class="email-setup">
-                <form class="email-form">
-                    <div class="form-group">
-                        <label>이메일 계정</label>
-                        <input type="email" placeholder="your-email@company.com">
-                    </div>
-                    <div class="form-group">
-                        <label>IMAP 서버</label>
-                        <input type="text" placeholder="imap.gmail.com">
-                    </div>
-                    <div class="form-group">
-                        <label>포트</label>
-                        <input type="number" placeholder="993">
-                    </div>
-                    <button type="submit" class="btn-primary">이메일 연결</button>
-                </form>
-            </div>
-
-            <div class="keyword-alerts">
-                <h3>키워드 알림 설정</h3>
-                <div class="keyword-form">
-                    <input type="text" placeholder="알림 키워드 입력" id="keywordInput">
-                    <button class="btn-secondary" id="addKeyword">추가</button>
-                </div>
-                <div class="keyword-list">
-                    <div class="keyword-item">
-                        <span class="keyword">긴급</span>
-                        <button class="btn-icon delete"><i class="fas fa-times"></i></button>
-                    </div>
-                    <div class="keyword-item">
-                        <span class="keyword">프로젝트</span>
-                        <button class="btn-icon delete"><i class="fas fa-times"></i></button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 설정 섹션 -->
-        <section id="settings" class="section">
-            <div class="section-header">
-                <h1><i class="fas fa-cog"></i> 설정</h1>
-                <p>GECKO-Assist 개인화 설정</p>
-            </div>
-
-            <div class="settings-grid">
-                <div class="setting-card">
-                    <h3><i class="fas fa-palette"></i> 테마 설정</h3>
-                    <div class="theme-options">
-                        <button class="theme-btn active" data-theme="light">라이트</button>
-                        <button class="theme-btn" data-theme="dark">다크</button>
-                        <button class="theme-btn" data-theme="auto">자동</button>
-                    </div>
-                </div>
-
-                <div class="setting-card">
-                    <h3><i class="fas fa-bell"></i> 알림 설정</h3>
-                    <div class="notification-settings">
-                        <label class="switch">
-                            <input type="checkbox" checked>
-                            <span class="slider"></span>
-                            데스크톱 알림
-                        </label>
-                        <label class="switch">
-                            <input type="checkbox" checked>
-                            <span class="slider"></span>
-                            이메일 알림
-                        </label>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- AI 채팅 플로팅 버튼 -->
-    <div class="chat-float" id="chatFloat">
-        <i class="fas fa-comments"></i>
-    </div>
-
-    <!-- AI 채팅 창 -->
-    <div class="chat-window" id="chatWindow">
-        <div class="chat-header">
-            <div class="chat-title">
-                <i class="fas fa-robot"></i>
-                <span>GECKO AI 어시스턴트</span>
-            </div>
-            <button class="chat-close" id="chatClose">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-        
-        <div class="chat-messages" id="chatMessages">
-            <div class="message ai-message">
-                <div class="message-avatar">
-                    <i class="fas fa-robot"></i>
-                </div>
-                <div class="message-content">
-                    <p>안녕하세요! GECKO AI 어시스턴트입니다. 무엇을 도와드릴까요?</p>
-                    <small>방금 전</small>
                 </div>
             </div>
         </div>
-        
-        <div class="chat-input">
-            <input type="text" placeholder="메시지를 입력하세요..." id="messageInput">
-            <button id="sendMessage">
-                <i class="fas fa-paper-plane"></i>
-            </button>
+
+        <!-- 시스템 상태 패널 -->
+        <div class="status-panel">
+            <h3>📊 시스템 상태</h3>
+            <div class="status-grid" id="statusGrid">
+                <div class="status-card">
+                    <div class="status-value" id="serverStatus">⏳</div>
+                    <div class="status-label">서버 상태</div>
+                </div>
+                <div class="status-card">
+                    <div class="status-value" id="employeeCount">-</div>
+                    <div class="status-label">직원 수</div>
+                </div>
+                <div class="status-card">
+                    <div class="status-value" id="salesCount">-</div>
+                    <div class="status-label">판매 기록</div>
+                </div>
+                <div class="status-card">
+                    <div class="status-value" id="documentCount">-</div>
+                    <div class="status-label">문서 수</div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <script src="js/main.js"></script>
+    <script>
+        // 전역 변수
+        let isTyping = false;
+
+        // DOM 요소 참조
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const chatMessages = document.getElementById('chatMessages');
+        const fileInput = document.getElementById('fileInput');
+        const documentsList = document.getElementById('documentsList');
+        const uploadArea = document.querySelector('.upload-area');
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSystemStatus();
+            loadDocuments();
+            
+            // Enter 키로 메시지 전송
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // 전송 버튼 클릭
+            sendButton.addEventListener('click', sendMessage);
+            
+            // 파일 선택
+            fileInput.addEventListener('change', handleFileUpload);
+            
+            // 드래그 앤 드롭
+            setupDragAndDrop();
+        });
+
+        // 메시지 전송
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message || isTyping) return;
+
+            // UI 업데이트
+            addMessage(message, 'user');
+            messageInput.value = '';
+            setTypingState(true);
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    addMessage(data.data.message, 'bot', data.data.source);
+                } else {
+                    addMessage('죄송합니다. 오류가 발생했습니다.', 'bot', 'error');
+                }
+            } catch (error) {
+                console.error('채팅 오류:', error);
+                addMessage('서버 연결에 문제가 있습니다.', 'bot', 'error');
+            } finally {
+                setTypingState(false);
+            }
+        }
+
+        // 빠른 질문 전송
+        function sendQuickQuestion(question) {
+            messageInput.value = question;
+            sendMessage();
+        }
+
+        // 메시지 추가
+        function addMessage(content, sender, source = null) {
+            // 환영 메시지 제거
+            const welcomeMessage = chatMessages.querySelector('.welcome-message');
+            if (welcomeMessage) {
+                welcomeMessage.remove();
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            if (sender === 'bot' && source) {
+                const sourceTag = document.createElement('div');
+                sourceTag.className = `source-tag source-${source}`;
+                const sourceLabels = {
+                    'database': '💾 데이터베이스',
+                    'document': '📄 문서',
+                    'general': '🤖 일반',
+                    'greeting': '👋 인사',
+                    'error': '❌ 오류'
+                };
+                sourceTag.textContent = sourceLabels[source] || '🤖 AI';
+                messageDiv.appendChild(sourceTag);
+            }
+            
+            // 마크다운 형식의 텍스트를 HTML로 변환 (간단한 변환)
+            const formattedContent = content
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')  // **bold**
+                .replace(/\n/g, '<br>')  // 줄바꿈
+                .replace(/• /g, '&bull; ');  // 불릿 포인트
+
+            const contentDiv = document.createElement('div');
+            contentDiv.innerHTML = formattedContent;
+            messageDiv.appendChild(contentDiv);
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // 타이핑 상태 관리
+        function setTypingState(typing) {
+            isTyping = typing;
+            sendButton.disabled = typing;
+            sendButton.innerHTML = typing ? '<div class="loading"></div>' : '전송';
+            messageInput.disabled = typing;
+        }
+
+        // 파일 업로드 처리
+        async function handleFileUpload() {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('document', file);
+
+            // 업로드 상태 표시
+            addMessage(`📄 "${file.name}" 업로드 중...`, 'bot', 'general');
+
+            try {
+                const response = await fetch('/api/documents/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    addMessage(data.data.message, 'bot', 'general');
+                    loadDocuments(); // 문서 목록 새로고침
+                } else {
+                    addMessage(`업로드 실패: ${data.error}`, 'bot', 'error');
+                }
+            } catch (error) {
+                console.error('업로드 오류:', error);
+                addMessage('파일 업로드 중 오류가 발생했습니다.', 'bot', 'error');
+            }
+
+            // 파일 입력 초기화
+            fileInput.value = '';
+        }
+
+        // 문서 목록 로드
+        async function loadDocuments() {
+            try {
+                const response = await fetch('/api/documents');
+                const data = await response.json();
+                
+                if (data.success && data.data.length > 0) {
+                    documentsList.innerHTML = '';
+                    data.data.forEach(doc => {
+                        const docItem = document.createElement('div');
+                        docItem.className = 'document-item';
+                        docItem.innerHTML = `
+                            <div class="document-icon">📄</div>
+                            <div class="document-info">
+                                <div class="document-name">${doc.filename}</div>
+                                <div class="document-date">${new Date(doc.upload_date).toLocaleString('ko-KR')}</div>
+                            </div>
+                        `;
+                        documentsList.appendChild(docItem);
+                    });
+                } else {
+                    documentsList.innerHTML = `
+                        <div style="text-align: center; color: #666; padding: 20px;">
+                            업로드된 문서가 없습니다.
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('문서 목록 로드 오류:', error);
+            }
+        }
+
+        // 시스템 상태 로드
+        async function loadSystemStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('serverStatus').textContent = '🟢';
+                    document.getElementById('employeeCount').textContent = data.data.employees;
+                    document.getElementById('salesCount').textContent = data.data.sales;
+                    document.getElementById('documentCount').textContent = data.data.documents;
+                } else {
+                    document.getElementById('serverStatus').textContent = '🔴';
+                }
+            } catch (error) {
+                console.error('상태 로드 오류:', error);
+                document.getElementById('serverStatus').textContent = '🔴';
+            }
+        }
+
+        // 드래그 앤 드롭 설정
+        function setupDragAndDrop() {
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    handleFileUpload();
+                }
+            });
+        }
+
+        // 주기적으로 상태 업데이트 (30초마다)
+        setInterval(loadSystemStatus, 30000);
+    </script>
 </body>
 </html>

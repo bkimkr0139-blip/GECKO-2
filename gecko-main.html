@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GECKO-Assist | AI 업무 도우미</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1200px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #2196F3 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .gecko-emoji {
+            font-size: 3em;
+            position: absolute;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateY(-50%) scale(1); }
+            50% { transform: translateY(-50%) scale(1.1); }
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+            min-height: 600px;
+        }
+
+        .chat-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .chat-header h2 {
+            color: #333;
+            font-size: 1.4em;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #4CAF50;
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .chat-container {
+            flex: 1;
+            border: 2px solid #e1e8ed;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: white;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 400px;
+            background: #fafafa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 85%;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .message.user {
+            background: #2196F3;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot {
+            background: white;
+            border: 1px solid #e1e8ed;
+            border-bottom-left-radius: 4px;
+            position: relative;
+        }
+
+        .message.bot::before {
+            content: '🦎';
+            position: absolute;
+            left: -25px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2em;
+        }
+
+        .source-tag {
+            font-size: 0.75em;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            display: inline-block;
+            font-weight: 500;
+        }
+
+        .source-database { background: #E3F2FD; color: #1565C0; }
+        .source-document { background: #E8F5E8; color: #2E7D32; }
+        .source-general { background: #FFF3E0; color: #F57C00; }
+        .source-greeting { background: #F3E5F5; color: #7B1FA2; }
+
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e1e8ed;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .chat-input input:focus {
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+
+        .chat-input button {
+            padding: 12px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 500;
+            transition: background 0.3s, transform 0.1s;
+        }
+
+        .chat-input button:hover {
+            background: #45a049;
+            transform: translateY(-1px);
+        }
+
+        .chat-input button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .file-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .upload-area {
+            border: 2px dashed #4CAF50;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+            background: #f8fff8;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            background: #f0fff0;
+            border-color: #45a049;
+        }
+
+        .upload-area.dragover {
+            background: #e8f5e8;
+            border-color: #2e7d32;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: #4CAF50;
+        }
+
+        .upload-text {
+            font-size: 1.1em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .document-list {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #e1e8ed;
+        }
+
+        .document-list h3 {
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .document-item {
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .document-icon {
+            color: #2196F3;
+            font-size: 1.2em;
+        }
+
+        .document-info {
+            flex: 1;
+        }
+
+        .document-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .document-date {
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        .quick-questions {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            border: 1px solid #e1e8ed;
+        }
+
+        .quick-questions h3 {
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .question-buttons {
+            display: grid;
+            gap: 8px;
+        }
+
+        .question-btn {
+            padding: 10px 15px;
+            background: #f0f8ff;
+            border: 1px solid #2196F3;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            color: #1565C0;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .question-btn:hover {
+            background: #2196F3;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .status-panel {
+            grid-column: span 2;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #e1e8ed;
+            margin-top: 20px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .status-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+
+        .status-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-bottom: 5px;
+        }
+
+        .status-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .welcome-message {
+            text-align: center;
+            color: #666;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .gecko-emoji {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>GECKO-Assist</h1>
+            <div class="subtitle">AI 기반 업무 자동화 도우미</div>
+            <div class="gecko-emoji">🦎</div>
+        </div>
+
+        <div class="main-content">
+            <!-- 채팅 섹션 -->
+            <div class="chat-section">
+                <div class="chat-header">
+                    <h2>💬 AI 채팅</h2>
+                    <div class="status-indicator">
+                        <div class="status-dot"></div>
+                        <span>온라인</span>
+                    </div>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="welcome-message">
+                            안녕하세요! GECKO-Assist입니다 🦎<br>
+                            무엇을 도와드릴까요?
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="messageInput" placeholder="질문을 입력하세요..." maxlength="500">
+                        <button id="sendButton">전송</button>
+                    </div>
+                </div>
+
+                <div class="quick-questions">
+                    <h3>💡 빠른 질문</h3>
+                    <div class="question-buttons">
+                        <div class="question-btn" onclick="sendQuickQuestion('안녕하세요')">👋 인사하기</div>
+                        <div class="question-btn" onclick="sendQuickQuestion('직원이 몇 명이야?')">👥 직원 수 확인</div>
+                        <div class="question-btn" onclick="sendQuickQuestion('이번 달 매출은?')">💰 매출 현황</div>
+                        <div class="question-btn" onclick="sendQuickQuestion('회사 소개해줘')">🏢 회사 정보</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 파일 및 문서 섹션 -->
+            <div class="file-section">
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📄</div>
+                    <div class="upload-text">문서 업로드</div>
+                    <div class="upload-subtext">클릭하거나 파일을 드래그하세요</div>
+                    <input type="file" id="fileInput" class="file-input" accept=".txt,.pdf,.doc,.docx">
+                </div>
+
+                <div class="document-list">
+                    <h3>📚 업로드된 문서</h3>
+                    <div id="documentsList">
+                        <div style="text-align: center; color: #666; padding: 20px;">
+                            업로드된 문서가 없습니다.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 시스템 상태 패널 -->
+        <div class="status-panel">
+            <h3>📊 시스템 상태</h3>
+            <div class="status-grid" id="statusGrid">
+                <div class="status-card">
+                    <div class="status-value" id="serverStatus">⏳</div>
+                    <div class="status-label">서버 상태</div>
+                </div>
+                <div class="status-card">
+                    <div class="status-value" id="employeeCount">-</div>
+                    <div class="status-label">직원 수</div>
+                </div>
+                <div class="status-card">
+                    <div class="status-value" id="salesCount">-</div>
+                    <div class="status-label">판매 기록</div>
+                </div>
+                <div class="status-card">
+                    <div class="status-value" id="documentCount">-</div>
+                    <div class="status-label">문서 수</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 전역 변수
+        let isTyping = false;
+
+        // DOM 요소 참조
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const chatMessages = document.getElementById('chatMessages');
+        const fileInput = document.getElementById('fileInput');
+        const documentsList = document.getElementById('documentsList');
+        const uploadArea = document.querySelector('.upload-area');
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSystemStatus();
+            loadDocuments();
+            
+            // Enter 키로 메시지 전송
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            // 전송 버튼 클릭
+            sendButton.addEventListener('click', sendMessage);
+            
+            // 파일 선택
+            fileInput.addEventListener('change', handleFileUpload);
+            
+            // 드래그 앤 드롭
+            setupDragAndDrop();
+        });
+
+        // 메시지 전송
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message || isTyping) return;
+
+            // UI 업데이트
+            addMessage(message, 'user');
+            messageInput.value = '';
+            setTypingState(true);
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    addMessage(data.data.message, 'bot', data.data.source);
+                } else {
+                    addMessage('죄송합니다. 오류가 발생했습니다.', 'bot', 'error');
+                }
+            } catch (error) {
+                console.error('채팅 오류:', error);
+                addMessage('서버 연결에 문제가 있습니다.', 'bot', 'error');
+            } finally {
+                setTypingState(false);
+            }
+        }
+
+        // 빠른 질문 전송
+        function sendQuickQuestion(question) {
+            messageInput.value = question;
+            sendMessage();
+        }
+
+        // 메시지 추가
+        function addMessage(content, sender, source = null) {
+            // 환영 메시지 제거
+            const welcomeMessage = chatMessages.querySelector('.welcome-message');
+            if (welcomeMessage) {
+                welcomeMessage.remove();
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            if (sender === 'bot' && source) {
+                const sourceTag = document.createElement('div');
+                sourceTag.className = `source-tag source-${source}`;
+                const sourceLabels = {
+                    'database': '💾 데이터베이스',
+                    'document': '📄 문서',
+                    'general': '🤖 일반',
+                    'greeting': '👋 인사',
+                    'error': '❌ 오류'
+                };
+                sourceTag.textContent = sourceLabels[source] || '🤖 AI';
+                messageDiv.appendChild(sourceTag);
+            }
+            
+            // 마크다운 형식의 텍스트를 HTML로 변환 (간단한 변환)
+            const formattedContent = content
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')  // **bold**
+                .replace(/\n/g, '<br>')  // 줄바꿈
+                .replace(/• /g, '&bull; ');  // 불릿 포인트
+
+            const contentDiv = document.createElement('div');
+            contentDiv.innerHTML = formattedContent;
+            messageDiv.appendChild(contentDiv);
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // 타이핑 상태 관리
+        function setTypingState(typing) {
+            isTyping = typing;
+            sendButton.disabled = typing;
+            sendButton.innerHTML = typing ? '<div class="loading"></div>' : '전송';
+            messageInput.disabled = typing;
+        }
+
+        // 파일 업로드 처리
+        async function handleFileUpload() {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('document', file);
+
+            // 업로드 상태 표시
+            addMessage(`📄 "${file.name}" 업로드 중...`, 'bot', 'general');
+
+            try {
+                const response = await fetch('/api/documents/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    addMessage(data.data.message, 'bot', 'general');
+                    loadDocuments(); // 문서 목록 새로고침
+                } else {
+                    addMessage(`업로드 실패: ${data.error}`, 'bot', 'error');
+                }
+            } catch (error) {
+                console.error('업로드 오류:', error);
+                addMessage('파일 업로드 중 오류가 발생했습니다.', 'bot', 'error');
+            }
+
+            // 파일 입력 초기화
+            fileInput.value = '';
+        }
+
+        // 문서 목록 로드
+        async function loadDocuments() {
+            try {
+                const response = await fetch('/api/documents');
+                const data = await response.json();
+                
+                if (data.success && data.data.length > 0) {
+                    documentsList.innerHTML = '';
+                    data.data.forEach(doc => {
+                        const docItem = document.createElement('div');
+                        docItem.className = 'document-item';
+                        docItem.innerHTML = `
+                            <div class="document-icon">📄</div>
+                            <div class="document-info">
+                                <div class="document-name">${doc.filename}</div>
+                                <div class="document-date">${new Date(doc.upload_date).toLocaleString('ko-KR')}</div>
+                            </div>
+                        `;
+                        documentsList.appendChild(docItem);
+                    });
+                } else {
+                    documentsList.innerHTML = `
+                        <div style="text-align: center; color: #666; padding: 20px;">
+                            업로드된 문서가 없습니다.
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('문서 목록 로드 오류:', error);
+            }
+        }
+
+        // 시스템 상태 로드
+        async function loadSystemStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('serverStatus').textContent = '🟢';
+                    document.getElementById('employeeCount').textContent = data.data.employees;
+                    document.getElementById('salesCount').textContent = data.data.sales;
+                    document.getElementById('documentCount').textContent = data.data.documents;
+                } else {
+                    document.getElementById('serverStatus').textContent = '🔴';
+                }
+            } catch (error) {
+                console.error('상태 로드 오류:', error);
+                document.getElementById('serverStatus').textContent = '🔴';
+            }
+        }
+
+        // 드래그 앤 드롭 설정
+        function setupDragAndDrop() {
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    handleFileUpload();
+                }
+            });
+        }
+
+        // 주기적으로 상태 업데이트 (30초마다)
+        setInterval(loadSystemStatus, 30000);
+    </script>
+</body>
+</html>

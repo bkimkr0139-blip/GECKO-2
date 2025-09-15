@@ -8,22 +8,39 @@
 }
 
 :root {
-    /* 색상 변수 */
-    --primary-color: #4f46e5;
-    --primary-hover: #4338ca;
-    --secondary-color: #6366f1;
-    --success-color: #10b981;
-    --warning-color: #f59e0b;
-    --danger-color: #ef4444;
+    /* 기업용 색상 체계 */
+    --primary-color: #1e40af;
+    --primary-hover: #1e3a8a;
+    --secondary-color: #3b82f6;
+    --accent-color: #10b981;
+    --success-color: #059669;
+    --warning-color: #d97706;
+    --danger-color: #dc2626;
+    --info-color: #0ea5e9;
+    
+    /* 배경 및 표면 */
     --background-color: #f8fafc;
     --surface-color: #ffffff;
-    --text-primary: #1e293b;
-    --text-secondary: #64748b;
+    --surface-secondary: #f1f5f9;
+    --surface-tertiary: #e2e8f0;
+    
+    /* 텍스트 색상 */
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-tertiary: #64748b;
+    --text-inverse: #ffffff;
+    
+    /* 테두리 및 구분선 */
     --border-color: #e2e8f0;
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-    --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    --border-hover: #cbd5e1;
+    --border-focus: #3b82f6;
+    
+    /* 그림자 */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    --shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
     
     /* 레이아웃 */
     --header-height: 70px;
@@ -83,6 +100,16 @@ body {
 
 .logo i {
     font-size: 2rem;
+}
+
+.logo-image {
+    height: 45px;
+    width: auto;
+    transition: var(--transition);
+}
+
+.logo:hover .logo-image {
+    transform: scale(1.05);
 }
 
 .nav {
@@ -198,6 +225,102 @@ body {
     font-size: 1.25rem;
     font-weight: 600;
     margin-bottom: 0.5rem;
+}
+
+/* KPI 카드 스타일 */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.kpi-card {
+    background: var(--surface-color);
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+}
+
+.kpi-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.kpi-card .kpi-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: white;
+    margin-bottom: 1rem;
+    background: var(--primary-color);
+}
+
+.kpi-icon.analytics { 
+    background: linear-gradient(135deg, var(--accent-color) 0%, var(--success-color) 100%); 
+}
+.kpi-icon.search { 
+    background: linear-gradient(135deg, var(--info-color) 0%, var(--secondary-color) 100%); 
+}
+.kpi-icon.efficiency { 
+    background: linear-gradient(135deg, var(--warning-color) 0%, var(--accent-color) 100%); 
+}
+
+.kpi-content h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+    line-height: 1;
+}
+
+.kpi-content p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.kpi-trend {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.kpi-trend.positive {
+    background: rgba(5, 150, 105, 0.1);
+    color: var(--success-color);
+}
+
+.kpi-trend.negative {
+    background: rgba(220, 38, 38, 0.1);
+    color: var(--danger-color);
+}
+
+.kpi-trend.neutral {
+    background: rgba(100, 116, 139, 0.1);
+    color: var(--text-secondary);
+}
     color: var(--text-primary);
 }
 
@@ -902,27 +1025,45 @@ input:checked + .slider:before {
 
 .message-content {
     background: var(--background-color);
-    padding: 0.75rem;
-    border-radius: var(--border-radius);
+    padding: 0.875rem 1rem;
+    border-radius: 12px;
     max-width: 100%;
+    border: 1px solid var(--border-color);
 }
 
 .user-message .message-content {
     background: var(--primary-color);
     color: white;
+    border-color: var(--primary-color);
 }
 
-.message-content p {
-    margin-bottom: 0.25rem;
-    line-height: 1.5;
+.message-text {
+    margin-bottom: 0.5rem;
+    line-height: 1.6;
+    font-size: 0.9rem;
 }
 
-.message-content small {
-    color: var(--text-secondary);
+.message-text strong {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.user-message .message-text strong {
+    color: white;
+}
+
+.message-text br + br {
+    display: none; /* 연속 두 줄바꿈 방지 */
+}
+
+.message-time {
+    color: var(--text-tertiary);
     font-size: 0.75rem;
+    display: block;
+    margin-top: 0.25rem;
 }
 
-.user-message .message-content small {
+.user-message .message-time {
     color: rgba(255, 255, 255, 0.7);
 }
 

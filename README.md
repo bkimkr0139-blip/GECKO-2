@@ -1,6 +1,6 @@
-# 🦎 GECKO-Assist - 개인용 업무지원 AI비서
+# 🦎 GECKO-Assist - 종합 업무 자동화 플랫폼
 
-GECKO-Assist는 RAG(Retrieval-Augmented Generation) 기반의 문서 검색, 자연어 데이터베이스 쿼리, AI 챗봇이 통합된 종합 업무지원 시스템입니다.
+GECKO-Assist는 이메일, API, 데이터베이스, 응용 프로그램을 쉬게 연결하여 AI챗봇과 자연어로 협업하여 업무 효율성을 극대화하는 종합 업무 자동화 플랫폼입니다.
 
 ![GECKO-Assist](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)

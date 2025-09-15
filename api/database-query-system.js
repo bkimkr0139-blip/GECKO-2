@@ -338,8 +338,9 @@ class DatabaseQuerySystem {
         return entities;
     }
 
-    // 쿼리 템플릿 매칭
+    // 쿼리 템플릿 매칭 (더 유연한 매칭)
     matchQueryTemplate(question, entities) {
+        // 먼저 정확한 패턴 매칭 시도
         for (const [key, template] of Object.entries(this.queryTemplates)) {
             for (const pattern of template.patterns) {
                 const regex = new RegExp(pattern, 'i');
@@ -348,7 +349,42 @@ class DatabaseQuerySystem {
                 }
             }
         }
-        return null;
+        
+        // 패턴 매칭에 실패한 경우, 키워드 기반 매칭 시도
+        return this.matchByKeywords(question, entities);
+    }
+    
+    // 키워드 기반 매칭
+    matchByKeywords(question, entities) {
+        const lowerQuestion = question.toLowerCase();
+        
+        // 복지IoT 관련 키워드
+        if (lowerQuestion.includes('복지') || lowerQuestion.includes('iot') || lowerQuestion.includes('판매')) {
+            if (lowerQuestion.includes('판매량') || lowerQuestion.includes('현황') || lowerQuestion.includes('얼마')) {
+                return { key: 'iot_sales_total', ...this.queryTemplates.iot_sales_total };
+            }
+        }
+        
+        // 직원 관련 키워드
+        if (lowerQuestion.includes('직원') || lowerQuestion.includes('사원') || lowerQuestion.includes('누가')) {
+            return { key: 'employee_list', ...this.queryTemplates.employee_list };
+        }
+        
+        // 부서 관련 키워드
+        if (lowerQuestion.includes('부서') || lowerQuestion.includes('팀')) {
+            return { key: 'department_list', ...this.queryTemplates.department_list };
+        }
+        
+        // 기본 응답을 위한 폴백
+        return {
+            key: 'general_help',
+            sql: `SELECT '\uc548녕하세요! 다음과 같은 질문을 해보세요:\n
+- \ubcf5지IoT 판매량은?
+- 직원 목록을 보여주세요
+- 부서 목록은?
+- 9월 매출은?' as response`,
+            description: '도움말 메시지'
+        };
     }
 
     // SQL 쿼리 빌드

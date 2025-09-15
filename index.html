@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GECKO-Assist - 개인용 업무지원 AI비서</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- 헤더 -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <span>GECKO-Assist</span>
+            </div>
+            <nav class="nav">
+                <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> 대시보드
+                </a>
+                <a href="#documents" class="nav-link" data-section="documents">
+                    <i class="fas fa-file-alt"></i> 문서 관리
+                </a>
+                <a href="#database" class="nav-link" data-section="database">
+                    <i class="fas fa-database"></i> 데이터베이스
+                </a>
+                <a href="#api" class="nav-link" data-section="api">
+                    <i class="fas fa-plug"></i> API 연결
+                </a>
+                <a href="#email" class="nav-link" data-section="email">
+                    <i class="fas fa-envelope"></i> 이메일
+                </a>
+                <a href="#settings" class="nav-link" data-section="settings">
+                    <i class="fas fa-cog"></i> 설정
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 -->
+    <main class="main">
+        <!-- 대시보드 섹션 -->
+        <section id="dashboard" class="section active">
+            <div class="section-header">
+                <h1><i class="fas fa-tachometer-alt"></i> 대시보드</h1>
+                <p>GECKO-Assist와 함께 업무 효율성을 극대화하세요</p>
+            </div>
+            
+            <!-- 빠른 액세스 영역 -->
+            <div class="quick-access">
+                <h2><i class="fas fa-rocket"></i> 빠른 시작</h2>
+                <div class="quick-buttons">
+                    <a href="/integrated-test.html" class="quick-btn primary">
+                        <i class="fas fa-flask"></i>
+                        <span>통합 테스트</span>
+                        <small>모든 기능을 한 번에 테스트</small>
+                    </a>
+                    <a href="/db-manager.html" class="quick-btn secondary">
+                        <i class="fas fa-database"></i>
+                        <span>DB 관리자</span>
+                        <small>데이터베이스 관리 도구</small>
+                    </a>
+                    <a href="/db-test.html" class="quick-btn tertiary">
+                        <i class="fas fa-search"></i>
+                        <span>DB 쿼리</span>
+                        <small>자연어 DB 쿼리 테스트</small>
+                    </a>
+                    <a href="/test-rag.html" class="quick-btn quaternary">
+                        <i class="fas fa-file-text"></i>
+                        <span>RAG 테스트</span>
+                        <small>문서 검색 시스템 테스트</small>
+                    </a>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="card-icon documents">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>문서 관리</h3>
+                        <p>RAG 기반 지능형 문서 검색</p>
+                        <span class="card-count">12개 문서</span>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="card-icon database">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>데이터베이스</h3>
+                        <p>안전한 DB 연결 및 쿼리</p>
+                        <span class="card-count">3개 연결</span>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="card-icon api">
+                        <i class="fas fa-plug"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>API 연결</h3>
+                        <p>다양한 서비스와 연동</p>
+                        <span class="card-count">8개 API</span>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="card-icon email">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>이메일 알림</h3>
+                        <p>스마트 키워드 알림</p>
+                        <span class="card-count">5개 알림</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recent-activity">
+                <h2><i class="fas fa-clock"></i> 최근 활동</h2>
+                <div class="activity-list">
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-upload"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p>새 문서가 업로드되었습니다</p>
+                            <small>5분 전</small>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p>데이터베이스 연결이 승인되었습니다</p>
+                            <small>2시간 전</small>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p>새 이메일 알림이 설정되었습니다</p>
+                            <small>1일 전</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 문서 관리 섹션 -->
+        <section id="documents" class="section">
+            <div class="section-header">
+                <h1><i class="fas fa-file-alt"></i> 문서 관리</h1>
+                <p>RAG를 활용한 효율적인 문서 검색 및 관리</p>
+            </div>
+            
+            <div class="upload-area">
+                <div class="upload-box" id="uploadBox">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p>문서를 드래그하여 업로드하거나 클릭하세요</p>
+                    <button class="upload-btn">파일 선택</button>
+                    <input type="file" id="fileInput" multiple accept=".pdf,.doc,.docx,.txt">
+                </div>
+            </div>
+
+            <div class="document-search">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="문서 내용 검색..." id="documentSearch">
+                </div>
+            </div>
+
+            <div class="document-list">
+                <div class="document-item">
+                    <div class="document-icon">
+                        <i class="fas fa-file-pdf"></i>
+                    </div>
+                    <div class="document-info">
+                        <h4>프로젝트 명세서.pdf</h4>
+                        <p>업로드: 2024-01-15 | 크기: 2.3MB</p>
+                    </div>
+                    <div class="document-actions">
+                        <button class="btn-icon"><i class="fas fa-eye"></i></button>
+                        <button class="btn-icon"><i class="fas fa-download"></i></button>
+                        <button class="btn-icon delete"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 데이터베이스 섹션 -->
+        <section id="database" class="section">
+            <div class="section-header">
+                <h1><i class="fas fa-database"></i> 데이터베이스 연결</h1>
+                <p>DBA 승인을 통한 안전한 데이터베이스 접근</p>
+            </div>
+
+            <div class="db-connection-form">
+                <form id="dbForm">
+                    <div class="form-group">
+                        <label>데이터베이스 타입</label>
+                        <select id="dbType">
+                            <option value="mysql">MySQL</option>
+                            <option value="postgresql">PostgreSQL</option>
+                            <option value="oracle">Oracle</option>
+                            <option value="mssql">MS SQL Server</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>서버 주소</label>
+                        <input type="text" id="dbHost" placeholder="localhost">
+                    </div>
+                    <div class="form-group">
+                        <label>포트</label>
+                        <input type="number" id="dbPort" placeholder="3306">
+                    </div>
+                    <div class="form-group">
+                        <label>데이터베이스명</label>
+                        <input type="text" id="dbName" placeholder="database_name">
+                    </div>
+                    <div class="form-group">
+                        <label>사용 목적</label>
+                        <textarea id="dbPurpose" placeholder="데이터베이스 사용 목적을 상세히 작성해주세요"></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">DBA 승인 요청</button>
+                </form>
+            </div>
+
+            <div class="db-connections">
+                <h3>연결된 데이터베이스</h3>
+                <div class="connection-item">
+                    <div class="connection-status approved">
+                        <i class="fas fa-check-circle"></i>
+                        <span>승인됨</span>
+                    </div>
+                    <div class="connection-info">
+                        <h4>Production DB</h4>
+                        <p>MySQL | localhost:3306</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- API 연결 섹션 -->
+        <section id="api" class="section">
+            <div class="section-header">
+                <h1><i class="fas fa-plug"></i> API 연결</h1>
+                <p>API 마켓플레이스에서 선택하거나 직접 등록</p>
+            </div>
+
+            <div class="api-tabs">
+                <button class="tab-btn active" data-tab="marketplace">API 마켓플레이스</button>
+                <button class="tab-btn" data-tab="custom">직접 등록</button>
+            </div>
+
+            <div id="marketplace" class="tab-content active">
+                <div class="api-grid">
+                    <div class="api-card">
+                        <div class="api-icon">
+                            <i class="fab fa-slack"></i>
+                        </div>
+                        <h3>Slack API</h3>
+                        <p>팀 커뮤니케이션 자동화</p>
+                        <button class="btn-secondary">연결하기</button>
+                    </div>
+                    <div class="api-card">
+                        <div class="api-icon">
+                            <i class="fab fa-google"></i>
+                        </div>
+                        <h3>Google Calendar</h3>
+                        <p>일정 관리 및 알림</p>
+                        <button class="btn-secondary">연결하기</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="custom" class="tab-content">
+                <form class="api-form">
+                    <div class="form-group">
+                        <label>API 이름</label>
+                        <input type="text" placeholder="API 이름을 입력하세요">
+                    </div>
+                    <div class="form-group">
+                        <label>엔드포인트 URL</label>
+                        <input type="url" placeholder="https://api.example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>인증 방식</label>
+                        <select>
+                            <option value="bearer">Bearer Token</option>
+                            <option value="apikey">API Key</option>
+                            <option value="oauth">OAuth 2.0</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">API 등록</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 이메일 섹션 -->
+        <section id="email" class="section">
+            <div class="section-header">
+                <h1><i class="fas fa-envelope"></i> 이메일 연동</h1>
+                <p>스마트 키워드 알림 및 AI 에이전트 후속 처리</p>
+            </div>
+
+            <div class="email-setup">
+                <form class="email-form">
+                    <div class="form-group">
+                        <label>이메일 계정</label>
+                        <input type="email" placeholder="your-email@company.com">
+                    </div>
+                    <div class="form-group">
+                        <label>IMAP 서버</label>
+                        <input type="text" placeholder="imap.gmail.com">
+                    </div>
+                    <div class="form-group">
+                        <label>포트</label>
+                        <input type="number" placeholder="993">
+                    </div>
+                    <button type="submit" class="btn-primary">이메일 연결</button>
+                </form>
+            </div>
+
+            <div class="keyword-alerts">
+                <h3>키워드 알림 설정</h3>
+                <div class="keyword-form">
+                    <input type="text" placeholder="알림 키워드 입력" id="keywordInput">
+                    <button class="btn-secondary" id="addKeyword">추가</button>
+                </div>
+                <div class="keyword-list">
+                    <div class="keyword-item">
+                        <span class="keyword">긴급</span>
+                        <button class="btn-icon delete"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="keyword-item">
+                        <span class="keyword">프로젝트</span>
+                        <button class="btn-icon delete"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 설정 섹션 -->
+        <section id="settings" class="section">
+            <div class="section-header">
+                <h1><i class="fas fa-cog"></i> 설정</h1>
+                <p>GECKO-Assist 개인화 설정</p>
+            </div>
+
+            <div class="settings-grid">
+                <div class="setting-card">
+                    <h3><i class="fas fa-palette"></i> 테마 설정</h3>
+                    <div class="theme-options">
+                        <button class="theme-btn active" data-theme="light">라이트</button>
+                        <button class="theme-btn" data-theme="dark">다크</button>
+                        <button class="theme-btn" data-theme="auto">자동</button>
+                    </div>
+                </div>
+
+                <div class="setting-card">
+                    <h3><i class="fas fa-bell"></i> 알림 설정</h3>
+                    <div class="notification-settings">
+                        <label class="switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                            데스크톱 알림
+                        </label>
+                        <label class="switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                            이메일 알림
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- AI 채팅 플로팅 버튼 -->
+    <div class="chat-float" id="chatFloat">
+        <i class="fas fa-comments"></i>
+    </div>
+
+    <!-- AI 채팅 창 -->
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <div class="chat-title">
+                <i class="fas fa-robot"></i>
+                <span>GECKO AI 어시스턴트</span>
+            </div>
+            <button class="chat-close" id="chatClose">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai-message">
+                <div class="message-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    <p>안녕하세요! GECKO AI 어시스턴트입니다. 무엇을 도와드릴까요?</p>
+                    <small>방금 전</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-input">
+            <input type="text" placeholder="메시지를 입력하세요..." id="messageInput">
+            <button id="sendMessage">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
